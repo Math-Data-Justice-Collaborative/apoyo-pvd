@@ -162,6 +162,8 @@ $(window).on("load", function () {
     var chapterContainerMargin = 70;
 
     document.title = getSetting("_mapTitle");
+    $("#header").empty();
+    $("#logo").empty();
     $("#header").append("<h1>" + (getSetting("_mapTitle") || "") + "</h1>");
     $("#header").append("<h2>" + (getSetting("_mapSubtitle") || "") + "</h2>");
 

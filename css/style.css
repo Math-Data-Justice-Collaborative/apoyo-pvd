@@ -5,6 +5,7 @@ body {
   overflow: hidden;
 }
 
+
 #map {
 
   height: 250px;
@@ -19,6 +20,8 @@ body {
   z-index: 1;
 
 }
+
+
 
 #title {
   position: absolute;
@@ -140,26 +143,31 @@ body {
   text-align: center;
 }
 
-.chapter-container img {
-  height: auto;
+.chapter-container img,
+.chapter-container a img {
+  display: block;
   width: auto;
-  max-height: 100%;
   max-width: 100%;
-  margin-left: auto;
-  margin-right: auto;
-
-  /* Three lines that center vertically */
-  position: relative;
-  top: 50%;
-  transform: translateY(-50%);
+  max-height: 280px;
+  margin: 0 auto;
+  position: static;
+  top: auto;
+  transform: none;
 }
 
 .img-container {
-  margin: 0;
-  margin-bottom: 5px;
-  height: 200px;
-  max-height: 200px;
+  margin: 0 auto 10px auto;
   width: 100%;
+  max-width: 420px;
+  overflow: hidden;
+}
+
+.img-container img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 280px;
+  margin: 0 auto;
 }
 
 .translate-title {
