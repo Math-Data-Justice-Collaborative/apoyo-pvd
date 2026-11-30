@@ -1,3 +1,5 @@
+const createBasemap = require("./basemap");
+
 $(window).on("load", function () {
 
 
@@ -142,18 +144,6 @@ $(window).on("load", function () {
     return s;
   }
 
-  /**
-   * Loads the basemap and adds it to the map
-   */
-  function addBaseMap() {
-    var basemap = trySetting("_tileProvider", "Stamen.TonerLite");
-    L.tileLayer
-      .provider(basemap, {
-        maxZoom: 18,
-      })
-      .addTo(map);
-  }
-
   function initMap(options, chapters) {
 
 
@@ -191,7 +181,7 @@ $(window).on("load", function () {
     }
 
     // Load tiles
-    addBaseMap();
+    createBasemap(L, getSetting("_tileProvider")).addTo(map);
 
     // Add zoom controls if needed
     if (getSetting("_zoomControls") !== "off") {
@@ -632,7 +622,8 @@ $(window).on("load", function () {
 
           // Fly to the new marker destination if latitude and longitude exist
           if (c["Latitude"] && c["Longitude"]) {
-            var zoom = c["Zoom"] ? c["Zoom"] : CHAPTER_ZOOM;
+            const chapterZoom = Number.parseFloat(c["Zoom"]);
+            const zoom = Number.isFinite(chapterZoom) ? chapterZoom : CHAPTER_ZOOM;
             map.flyTo([c["Latitude"], c["Longitude"]], zoom, {
               animate: true,
               duration: 2, // default is 2 seconds
