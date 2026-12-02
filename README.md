@@ -1,40 +1,29 @@
-## Website rendered
-https://math-data-justice-collaborative.github.io/edu-pvd/ 
+# VECINA Apoyo Comunitario / Community Support
 
-# Leaflet Storymaps with Google Sheets
+[Open the live community support map](https://math-data-justice-collaborative.github.io/apoyo-pvd/).
 
 This is a storymap of community resources in Providence, Rhode Island, built using the [HandsOnDataViz/leaflet-storymaps-with-google-sheets](https://github.com/HandsOnDataViz/leaflet-storymaps-with-google-sheets) repository. See step-by-step tutorial in [Hands-On Data Visualization](https://HandsOnDataViz.org/leaflet-storymaps-with-google-sheets.html).
 
-## Build Process
+## Map tiles and zoom
 
-The regular version requires:
-1. Create a `.env` file where you define the `googleApiKey` and `googleDocURL`.
-2. Run `npm install` to install dependencies.
-3. Run `npm run build` to create the main `index.html` file to serve statically.
-4. Install Live Server extension, then you can open index.html with "Live View" in the lower left
+The map uses OpenStreetMap for the sheet's `CartoDB.Positron` setting and other legacy `CartoDB` providers. CARTO now requires an API key, and the OpenStreetMap tiles include visible attribution. OpenStreetMap is also the default when `Basemap Tiles` is blank. [CARTO basemap documentation](https://carto.com/basemaps/apikey/)
 
-For this file, go to actions menu in the top of the github and then build. 
+Selecting a resource moves the map to its chapter zoom. The plus and minus controls then change the zoom one level at a time.
 
-## Description
+## Preview and build
 
-### Live Links (Replace with your own)
-- Leaflet Map: https://math-data-justice-collaborative.github.io/edu-pvd/ 
-- Our Sheet: Owned by WRWC
+Serve the checked-in site from the repository root, then open [the local preview](http://127.0.0.1:8000/).
 
-### Geocode your address data with Google Sheets add-on
-To geocode (find latitude and longitude coordinates), we recommend installing the free Geocoding by SmartMonkey add-on for Google Sheets. Insert your addresses in place of the samples in the Geocoding Details tab, then use Add-Ons > Geocoding > Geocode Details menu. Learn more in [Hands-On Data Visualization](https://handsondataviz.org/geocode.html).
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
 
-### Geocoding
-To finalize your map, you need to either:
-- Download each Google Sheets tab as a CSV file and upload into a `csv` subfolder in your GitHub repo.
-- Get your own Google Sheets API Key to insert into `google-doc-url.js`.
+Run `npm install` if you need the build dependencies. Run `npm test` to check basemap selection. After changing JavaScript, run `npm run build-prod` to regenerate `dist/bundle.js`, which `index.html` loads.
 
-See more in the tutorial https://handsondataviz.org/leaflet-storymaps-with-google-sheets.html.
+Commit the rebuilt bundle with source changes. A push to `main` triggers [the GitHub Pages workflow](.github/workflows/jekyll-gh-pages.yml) to publish the checked-in site.
 
-### Update your code for any pre-October 2020 storymaps before January 2021
+## Map data
 
-If you used our code to create a storymap prior to October 2020, you will need to update your version before January 26, 2021 for it to continue to work. Google announced that it will migrate from Google Sheets API v3 to v4 in Jan 2021, and we released our update of Leaflet storymaps code v1.2 on September 29th to address Google's changes.
+The live map reads its options and resource chapters from a Google Sheet owned by WRWC. The build reads `googleDocURL` and `googleApiKey` from `.env` for Google Sheets access.
 
-Three options to update your code:
-- Option A: If you understand (or are willing to learn about) GitHub Desktop, use it to move copies of the newer code (index.html, scripts folder, markers folder, style.css, etc.) into your repo via your local computer. In the `google-doc-url.js` file, copy and paste the Google Sheets API key that appears in the lower half of our code, but keep your own Google Sheets ID that appears in the upper-half of your code.
-- Option B: If you originally "forked" a copy of our code, create a GitHub "pull request" to update your repo with our code revisions, including the Google Sheets API key. We recommend this option only if you understand (or are willing to learn about) GitHub pull requests, and can deal with resolving conflicts between your code and our updated code. Warning: Since this operation might overwrite some of your code,
+To use local data, export the two tabs to `csv/Options.csv` and `csv/Chapters.csv`. For help finding latitude and longitude coordinates, see [the Hands-On Data Visualization geocoding guide](https://handsondataviz.org/geocode.html).
