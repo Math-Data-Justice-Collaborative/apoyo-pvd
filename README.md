@@ -18,7 +18,7 @@ Serve the checked-in site from the repository root, then open [the local preview
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Run `npm install` if you need the build dependencies. Run `npm test` to check basemap selection. After changing JavaScript, run `npm run build-prod` to regenerate `dist/bundle.js`, which `index.html` loads.
+Use Node.js 24 and run `npm ci` in the repository root to install the locked build dependencies. Run `npm test` to check basemap selection. After changing JavaScript, run `npm run build-prod` to regenerate `dist/bundle.js`, which `index.html` loads.
 
 Commit the rebuilt bundle with source changes. A push to `main` triggers [the GitHub Pages workflow](.github/workflows/jekyll-gh-pages.yml) to publish the checked-in site.
 
