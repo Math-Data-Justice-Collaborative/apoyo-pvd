@@ -68,20 +68,14 @@
     <div class="loader">Loading...</div>
     <div id="map"></div>
     <div id="search-bar">
-
       <div id="box">
-        <input type="text" id="search-input" placeholder="Search locations...">
-        <div id="magnifying">
-          <i class="fa fa-search"></i>
-        </div>
-
-      <div id="box>">
-        <input type="text" id="search-input" placeholder="Search...">
+        <input id="search-input" type="text" placeholder="Buscar / Search"
+          aria-label="Buscar recursos / Search resources" aria-controls="search-results">
+        <button id="magnifying" type="button" aria-label="Borrar búsqueda / Clear search" hidden>
+          <i class="fa fa-times" aria-hidden="true"></i>
+        </button>
       </div>
-      <div id="magnifying">
-        <i class="fa fa-search"></i>
-
-      </div>
+      <div id="search-results" class="search-results" hidden></div>
     </div>
 
     <script type="text/javascript">
@@ -94,32 +88,6 @@
         tap: false,
       });
 
-      // Search functionality
-      document.getElementById('search-input').addEventListener('input', function(e) {
-        const searchTerm = e.target.value.toLowerCase();
-        // Get all markers on the map
-        const markers = document.querySelectorAll('.leaflet-marker-icon');
-        
-        markers.forEach(marker => {
-          const markerTitle = marker.getAttribute('title') || '';
-          if (markerTitle.toLowerCase().includes(searchTerm)) {
-            marker.style.opacity = '1';
-          } else {
-            marker.style.opacity = '0.3';
-          }
-        });
-      });
-
-      // Clear search when clicking the magnifying glass
-      document.getElementById('magnifying').addEventListener('click', function() {
-        const searchInput = document.getElementById('search-input');
-        searchInput.value = '';
-        // Reset all markers to full opacity
-        const markers = document.querySelectorAll('.leaflet-marker-icon');
-        markers.forEach(marker => {
-          marker.style.opacity = '1';
-        });
-      });
     </script>
 
     <!-- <script type="text/javascript" src="google-doc-url.js"></script> -->
@@ -130,7 +98,6 @@
     ></script>
     <script type="text/javascript" src="scripts/constants.js"></script>
     <script type="text/javascript" src="scripts/jquery.csv.js"></script>
-    <script type="text/javascript" src="scripts/search.js"></script>
     <!-- <script type="text/javascript" src="scripts/storymap.js"></script> -->
   </body>
 </html>
