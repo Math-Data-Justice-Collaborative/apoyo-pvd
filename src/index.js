@@ -1,61 +1,8 @@
 const createBasemap = require("./basemap");
+const { setupSearch } = require("../scripts/search");
+const mediaUrl = require("./media-url");
 
 $(window).on("load", function () {
-
-
-  //Trying to focus on the first item during scrolling
-
-  // function isElementInView(element) {
-  //   var rect = element.getBoundingClientRect();
-  //   return (
-  //     rect.top >= 0 &&
-  //     rect.left >= 0 &&
-  //     rect.bottom <= (window.innerHeight || document.documentElement.clientHeight) &&
-  //     rect.right <= (window.innerWidth || document.documentElement.clientWidth)
-  //   );
-  // }
-
-
-  // // Scroll event to update focus based on the first element in view
-  // $(window).on('scroll', function() {
-  //   var found = false;
-  //   $('.chapter-container:visible').each(function() {
-  //     if (isElementInView(this) && !found) {
-  //       $('.chapter-container').removeClass("in-focus").addClass("out-focus");
-  //       $(this).addClass("in-focus").removeClass("out-focus");
-  //       found = true;
-  //     }
-  //   });
-  // });
-
-
-  //Add the search bar
-
-  $('#search-input').on('keyup', function() {
-    var value = $(this).val().toLowerCase();
-    $('.chapter-container').filter(function() {
-      $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
-    });
-  });
-
-  
-
-  // Scroll event to update focus based on the first element in view
-  $(window).on('scroll', function() {
-    var found = false;
-    $('.chapter-container:visible').each(function() {
-      if (isElementInView(this) && !found) {
-        $('.chapter-container').removeClass("in-focus").addClass("out-focus");
-        $(this).addClass("in-focus").removeClass("out-focus");
-        found = true;
-      }
-    });
-  });
-
-
-
-
-
   const descArray = [];
   let msg = new SpeechSynthesisUtterance();
   var documentSettings = {};
@@ -149,8 +96,6 @@ $(window).on("load", function () {
 
     createDocumentSettings(options);
 
-    var chapterContainerMargin = 70;
-
     document.title = getSetting("_mapTitle");
     $("#header").empty();
     $("#logo").empty();
@@ -158,17 +103,6 @@ $(window).on("load", function () {
     $("#header").append("<h2>" + (getSetting("_mapSubtitle") || "") + "</h2>");
 
 
-
-
-    // add search bar
-
-
-    $('#search-input').on('keyup', function() {
-      var value = $(this).val().toLowerCase();
-      $('.chapter-container').filter(function() {
-        $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
-      });
-    });
 
 
     // Add logo
@@ -211,21 +145,15 @@ $(window).on("load", function () {
       }
     };
 
-    var pixelsAbove = [];
+    const chapterElements = [];
     var chapterCount = 0;
 
-    var currentlyInFocus; // integer to specify each chapter is currently in focus
+    let currentlyInFocus = 0; // integer to specify each chapter is currently in focus
     var overlay; // URL of the overlay for in-focus chapter
     var geoJsonOverlay;
 
-    // Add search bar
-    // var searchBar = $('<div id="search-bar"><input type="text" id="search-input" placeholder="Search..."></div>');
-    // $("#contents").before(searchBar);
-
-
     for (i in chapters) {
       var c = chapters[i];
-      console.log(chapters);
 
       if (
         !isNaN(parseFloat(c["Latitude"])) &&
@@ -269,22 +197,16 @@ $(window).on("load", function () {
       // Add media and credits: YouTube, audio, or image
       var media = null;
       var mediaContainer = null;
-      var sourcename = null;
-      var sourcelink = null;
-      var medialink = null;
       var media2 = null;
       var mediaContainer2 = null;
-      var sourcename2 = null;
-      var sourcelink2 = null;
-      var medialink2 = null;
 
-      sourcename = "Media Credit"
-      sourcelink = "Media Credit Link"
-      medialink = "Media Link"
+      const sourcename = "Media Credit";
+      const sourcelink = "Media Credit Link";
+      const medialink = mediaUrl(c["Media Link"]);
 
-      sourcename2 = "Services Media Credit"
-      sourcelink2 = "Services Media Credit Link"
-      medialink2 = "Media Link 2"
+      const sourcename2 = "Services Media Credit";
+      const sourcelink2 = "Services Media Credit Link";
+      const medialink2 = mediaUrl(c["Media Link 2"]);
 
       // Add media source
       var source = "";
@@ -303,9 +225,9 @@ $(window).on("load", function () {
       }
 
       // YouTube
-      if (c[medialink] && c[medialink].indexOf("youtube.com/") > -1) {
+      if (medialink && medialink.indexOf("youtube.com/") > -1) {
         media = $("<iframe></iframe>", {
-          src: c[medialink],
+          src: medialink,
           width: "100%",
           height: "100%",
           frameborder: "0",
@@ -332,24 +254,23 @@ $(window).on("load", function () {
         wav: "audio",
       };
 
-      var mediaExt = c[medialink]
-        ? c[medialink].split(".").pop().toLowerCase()
+      var mediaExt = medialink
+        ? medialink.split(".").pop().toLowerCase()
         : "";
       var mediaType = mediaTypes[mediaExt] || "img";
 
-      if (mediaType) {
+      if (medialink && !mediaContainer) {
         media = $("<" + mediaType + ">", {
-          src: c[medialink],
+          src: medialink,
           controls: mediaType === "audio" ? "controls" : "",
           alt: c["Chapter"],
         });
 
-        var enableLightbox =
-          getSetting("_enableLightbox") === "yes" ? true : false;
+        const enableLightbox = getSetting("_enableLightbox") === "yes";
         if (enableLightbox && mediaType === "img") {
           var lightboxWrapper = $("<a></a>", {
-            "data-lightbox": c[medialink],
-            href: c[medialink],
+            "data-lightbox": medialink,
+            href: medialink,
             "data-title": c["Chapter"],
             "data-alt": c["Chapter"],
           });
@@ -361,9 +282,9 @@ $(window).on("load", function () {
         })
           .append(media)
           .after(source);
-        }
+      }
 
-        // Add media source 2
+      // Add media source 2
       var source2 = "";
       if (c[sourcename2]) {
         source2 = $("<a>", {
@@ -380,9 +301,9 @@ $(window).on("load", function () {
       }
 
       // YouTube
-      if (c[medialink2] && c[medialink2].indexOf("youtube.com/") > -1) {
-        media = $("<iframe></iframe>", {
-          src: c[medialink2],
+      if (medialink2 && medialink2.indexOf("youtube.com/") > -1) {
+        media2 = $("<iframe></iframe>", {
+          src: medialink2,
           width: "100%",
           height: "100%",
           frameborder: "0",
@@ -409,24 +330,23 @@ $(window).on("load", function () {
         wav: "audio",
       };
 
-      var mediaExt2 = c[medialink]
-        ? c[medialink].split(".").pop().toLowerCase()
+      var mediaExt2 = medialink2
+        ? medialink2.split(".").pop().toLowerCase()
         : "";
       var mediaType2 = mediaTypes[mediaExt2] || "img";
 
-      if (mediaType2) {
+      if (medialink2 && !mediaContainer2) {
         media2 = $("<" + mediaType2 + ">", {
-          src: c[medialink2],
+          src: medialink2,
           controls: mediaType2 === "audio" ? "controls" : "",
           alt: c["Chapter"],
         });
 
-        var enableLightbox =
-          getSetting("_enableLightbox") === "yes" ? true : false;
+        const enableLightbox = getSetting("_enableLightbox") === "yes";
         if (enableLightbox && mediaType2 === "img") {
           var lightboxWrapper = $("<a></a>", {
-            "data-lightbox": c[medialink2],
-            href: c[medialink2],
+            "data-lightbox": medialink2,
+            href: medialink2,
             "data-title": c["Chapter"],
             "data-alt": c["Chapter"],
           });
@@ -438,8 +358,6 @@ $(window).on("load", function () {
         })
           .append(media2)
           .after(source2);
-
-
       }
       descArray.push(c["Descripcion"]);
 
@@ -452,20 +370,18 @@ $(window).on("load", function () {
         msg.text = descArray[i];
 
         msg.lang = "es";
-        console.log(i, msg.text);
         speechSynthesis.speak(msg);
       }
 
-      console.log(c,"xxxxxxxxxxxxx")
 
       container
         .append('<p class="chapter-header">' + c["Resource"] + "</p>")
         .append('<p class="chapter-address">' + c["Address"] + "</p>")
         .append('<p class="chapter-phone">' + c["Phone Number"] + "</p>")
-        .append(media && c[medialink] ? mediaContainer : "")
-        .append(media ? source : "")
-        .append(media2 && c[medialink2] ? mediaContainer2 : "")
-        .append(media2 ? source2 : "")
+        .append(mediaContainer)
+        .append(source)
+        .append(mediaContainer2)
+        .append(source2)
         .append('<h2 class="translate-title"> Descripción </h2>')
         .append(
           `<button class='listen listen-${i} ' ><span>Escucha</span> <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24"><path d="M6 7l8-5v20l-8-5v-10zm-6 10h4v-10h-4v10zm20.264-13.264l-1.497 1.497c1.847 1.783 2.983 4.157 2.983 6.767 0 2.61-1.135 4.984-2.983 6.766l1.498 1.498c2.305-2.153 3.735-5.055 3.735-8.264s-1.43-6.11-3.736-8.264zm-.489 8.264c0-2.084-.915-3.967-2.384-5.391l-1.503 1.503c1.011 1.049 1.637 2.401 1.637 3.888 0 1.488-.623 2.841-1.634 3.891l1.503 1.503c1.468-1.424 2.381-3.309 2.381-5.394z"/></svg></button>`
@@ -476,6 +392,11 @@ $(window).on("load", function () {
         .append('<h2 class="translate-title">English Translation</h2>')
         .append('<p class="description">' + c["Description"] + "</p>");
 
+      // A removed photo must not leave a blank panel or hide its credit.
+      container.find(".img-container img").one("error", function () {
+        $(this).closest(".img-container").remove();
+      });
+      chapterElements.push(container[0]);
       $("#contents").append(container);
     }
 
@@ -484,7 +405,6 @@ $(window).on("load", function () {
       $(`.listen-${i}`).on("click", function () {
         msg.text = text;
         msg.lang = "es";
-        console.log(i, msg.text);
         speechSynthesis.speak(msg);
         $(`.stop-${i}`).show();
       });
@@ -506,41 +426,28 @@ $(window).on("load", function () {
       });
     }
 
-    // For each block (chapter), calculate how many pixels above it
-    pixelsAbove[0] = -100;
-    for (i = 1; i < chapters.length; i++) {
-      pixelsAbove[i] =
-        pixelsAbove[i - 1] +
-        $("div#container" + (i - 1)).height() +
-        chapterContainerMargin;
+    const contents = $("#contents");
+    function selectChapter(index) {
+      clearSearch();
+      currentlyInFocus = null;
+      contents.stop().scrollTop(chapterElements[index].offsetTop).trigger("scroll");
     }
-    pixelsAbove.push(Number.MAX_VALUE);
 
-    $("div#contents").scroll(function () {
-      var currentPosition = $(this).scrollTop();
+    const clearSearch = setupSearch(chapterElements, markers, selectChapter);
 
-      // Make title disappear on scroll
-      if (currentPosition < 200) {
-        $("#title").css("opacity", 1 - Math.min(1, currentPosition / 100));
-      }
+    contents.on("scroll", function () {
+      const currentPosition = contents.scrollTop();
+      $("#title").css("opacity", 1 - Math.min(1, currentPosition / 100));
 
-      for (var i = 0; i < pixelsAbove.length - 1; i++) {
-        if (
-          currentPosition >= pixelsAbove[i] &&
-          currentPosition < pixelsAbove[i + 1] - 2 * chapterContainerMargin &&
-          currentlyInFocus != i
-        ) {
-          // Update URL hash
+      // Filtering and late image loads change the chapters' positions.
+      const firstVisible = chapterElements.findIndex(chapter => !chapter.hidden);
+      for (let i = chapterElements.length - 1; i >= 0; i--) {
+        const chapter = chapterElements[i];
+        if (!chapter.hidden && (i === firstVisible || chapter.offsetTop <= currentPosition + 1)) {
+          if (currentlyInFocus === i) break;
           location.hash = i + 1;
-
-          // Remove styling for the old in-focus chapter and
-          // add it to the new active chapter
-
-          $(".chapter-container").removeClass("in-focus")
-          // .addClass("out-focus");
-          $("div#container" + i)
-            .addClass("in-focus")
-            .removeClass("out-focus");
+          $(".chapter-container").removeClass("in-focus");
+          $(chapterElements[i]).addClass("in-focus").removeClass("out-focus");
 
           currentlyInFocus = i;
           markActiveColor(currentlyInFocus);
@@ -629,8 +536,6 @@ $(window).on("load", function () {
               duration: 2, // default is 2 seconds
             });
           }
-
-          // No need to iterate through the following chapters
           break;
         }
       }
@@ -686,13 +591,8 @@ $(window).on("load", function () {
     for (i in markers) {
       if (markers[i]) {
         markers[i].addTo(map);
-        markers[i]["_pixelsAbove"] = pixelsAbove[i];
-        markers[i].on("click", function () {
-          var pixels = parseInt($(this)[0]["_pixelsAbove"]) + 5;
-          $("div#contents").animate({
-            scrollTop: pixels + "px",
-          });
-        });
+        const index = Number(i);
+        markers[i].on("click", () => selectChapter(index));
         bounds.push(markers[i].getLatLng());
       }
     }
@@ -702,18 +602,9 @@ $(window).on("load", function () {
     $("div.loader").css("visibility", "hidden");
 
     $("div#container0").addClass("in-focus");
-    $("div#contents").animate({ scrollTop: "1px" });
-
-    // On first load, check hash and if it contains an number, scroll down
-    if (parseInt(location.hash.substr(1))) {
-      var containerId = parseInt(location.hash.substr(1)) - 1;
-      $("#contents").animate(
-        {
-          scrollTop: $("#container" + containerId).offset().top,
-        },
-        2000
-      );
-    }
+    markActiveColor(0);
+    const initialChapter = Number(location.hash.slice(1)) - 1;
+    if (chapterElements[initialChapter]) selectChapter(initialChapter);
 
     // Add Google Analytics if the ID exists
     var ga = getSetting("_googleAnalytics");
